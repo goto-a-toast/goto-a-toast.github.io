@@ -12,8 +12,9 @@
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f3f4f6; }
     .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
     h1 { text-align: center; color: #1f2937; margin-bottom: 24px; font-size: 24px; }
-    .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    .sliders-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    @media (max-width: 700px) { .sliders-grid { grid-template-columns: 1fr; } }
     .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .card-title { font-size: 18px; font-weight: 600; color: #1f2937; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
     .slider-group { margin-bottom: 24px; }
@@ -194,9 +195,22 @@
           
           <div className="grid">
             <div className="card">
+              <div className="card-title">損益分岐点グラフ</div>
+              <div className="chart-container">
+                <Chart
+                  data={chartData}
+                  breakEvenX={calculations.breakEvenSales / unitMultiplier}
+                  maxX={maxX}
+                  maxY={maxY}
+                  unitLabel={unitLabel}
+                />
+              </div>
+            </div>
+
+            <div className="card">
               <div className="card-title">パラメータ設定</div>
 
-              <div className="unit-toggle">
+              <div className="unit-toggle" style={{maxWidth: '240px'}}>
                 <button
                   className={unit === 'million' ? 'active' : ''}
                   onClick={() => handleUnitChange('million')}
@@ -211,69 +225,58 @@
                 </button>
               </div>
 
-              <div className="slider-group">
-                <div className="slider-header">
-                  <span className="slider-label">売上高</span>
-                  <span className="slider-value blue">{sales.toFixed(unit === 'million' ? 0 : 2)}{unitLabel}</span>
+              <div className="sliders-grid">
+                <div className="slider-group">
+                  <div className="slider-header">
+                    <span className="slider-label">売上高</span>
+                    <span className="slider-value blue">{sales.toFixed(unit === 'million' ? 0 : 2)}{unitLabel}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={sliderConfig.sales.min}
+                    max={sliderConfig.sales.max}
+                    step={sliderConfig.sales.step}
+                    value={sales}
+                    onChange={(e) => setSales(Number(e.target.value))}
+                  />
+                  <div className="slider-range">
+                    <span>{sliderConfig.sales.min}{unitLabel}</span>
+                    <span>{sliderConfig.sales.max}{unitLabel}</span>
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min={sliderConfig.sales.min}
-                  max={sliderConfig.sales.max}
-                  step={sliderConfig.sales.step}
-                  value={sales}
-                  onChange={(e) => setSales(Number(e.target.value))}
-                />
-                <div className="slider-range">
-                  <span>{sliderConfig.sales.min}{unitLabel}</span>
-                  <span>{sliderConfig.sales.max}{unitLabel}</span>
+
+                <div className="slider-group">
+                  <div className="slider-header">
+                    <span className="slider-label">限界利益率</span>
+                    <span className="slider-value green">{marginRate}%</span>
+                  </div>
+                  <input type="range" min="5" max="80" step="0.5" value={marginRate} onChange={(e) => setMarginRate(Number(e.target.value))} />
+                  <div className="slider-range"><span>5%</span><span>80%</span></div>
                 </div>
-              </div>
-              
-              <div className="slider-group">
-                <div className="slider-header">
-                  <span className="slider-label">限界利益率</span>
-                  <span className="slider-value green">{marginRate}%</span>
-                </div>
-                <input type="range" min="5" max="80" step="0.5" value={marginRate} onChange={(e) => setMarginRate(Number(e.target.value))} />
-                <div className="slider-range"><span>5%</span><span>80%</span></div>
-              </div>
-              
-              <div className="slider-group">
-                <div className="slider-header">
-                  <span className="slider-label">固定費</span>
-                  <span className="slider-value orange">{fixedCost.toFixed(unit === 'million' ? 0 : 2)}{unitLabel}</span>
-                </div>
-                <input
-                  type="range"
-                  min={sliderConfig.fixedCost.min}
-                  max={sliderConfig.fixedCost.max}
-                  step={sliderConfig.fixedCost.step}
-                  value={fixedCost}
-                  onChange={(e) => setFixedCost(Number(e.target.value))}
-                />
-                <div className="slider-range">
-                  <span>{sliderConfig.fixedCost.min}{unitLabel}</span>
-                  <span>{sliderConfig.fixedCost.max}{unitLabel}</span>
+
+                <div className="slider-group">
+                  <div className="slider-header">
+                    <span className="slider-label">固定費</span>
+                    <span className="slider-value orange">{fixedCost.toFixed(unit === 'million' ? 0 : 2)}{unitLabel}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={sliderConfig.fixedCost.min}
+                    max={sliderConfig.fixedCost.max}
+                    step={sliderConfig.fixedCost.step}
+                    value={fixedCost}
+                    onChange={(e) => setFixedCost(Number(e.target.value))}
+                  />
+                  <div className="slider-range">
+                    <span>{sliderConfig.fixedCost.min}{unitLabel}</span>
+                    <span>{sliderConfig.fixedCost.max}{unitLabel}</span>
+                  </div>
                 </div>
               </div>
 
               <div className="info-box">
                 <div>変動費率: {(100 - marginRate)}%</div>
                 <div>変動費: {formatYen(calculations.variableCost)}</div>
-              </div>
-            </div>
-
-            <div className="card">
-              <div className="card-title">損益分岐点グラフ</div>
-              <div className="chart-container">
-                <Chart
-                  data={chartData}
-                  breakEvenX={calculations.breakEvenSales / unitMultiplier}
-                  maxX={maxX}
-                  maxY={maxY}
-                  unitLabel={unitLabel}
-                />
               </div>
             </div>
           </div>
